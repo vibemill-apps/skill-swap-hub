@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Browse Skills{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <form class="d-flex" method="GET" action="{{ url_for('index') }}">
+            <input class="form-control me-2" type="search" name="search" placeholder="Search skills..." value="{{ search }}">
+            <select class="form-select me-2" name="category" onchange="this.form.submit()">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-outline-primary" type="submit">Search</button>
+        </form>
+    </div>
+    <div class="col-md-4 text-end">
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('new_listing') }}" class="btn btn-success">+ Post a Skill</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    {% if listings %}
+        {% for listing in listings %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ listing.title }}</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">{{ listing.category.name }} — {{ listing.price }} credits</h6>
+                    <p class="card-text">{{ listing.description[:100] }}{% if listing.description|length > 100 %}...{% endif %}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">by <a href="{{ url_for('user_profile', username=listing.user.username) }}">{{ listing.user.username }}</a></small>
+                        <a href="{{ url_for('listing_detail', id=listing.id) }}" class="btn btn-sm btn-primary">View</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">No listings found. {% if current_user.is_authenticated %}<a href="{{ url_for('new_listing') }}">Post the first one!</a>{% else %}<a href="{{ url_for('register') }}">Register</a> to post.{% endif %}</div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+<!-- not sure why -->
