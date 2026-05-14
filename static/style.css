@@ -1,0 +1,38 @@
+/* SkillSwap - Clean marketplace style */
+body {
+    background-color: #f8f9fa;
+}
+
+.card {
+    border-radius: 12px;
+    transition: transform 0.1s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.badge {
+    font-size: 0.8rem;
+}
+
+.alert {
+    border-radius: 10px;
+}
+
+.btn {
+    border-radius: 8px;
+}
+
+.form-control, .form-select {
+    border-radius: 8px;
+}
+
+a {
+    text-decoration: none;
+}
