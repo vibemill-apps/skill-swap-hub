@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Post a Skill{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title">Offer Your Skill</h3>
+                <form method="POST" action="{{ url_for('new_listing') }}">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="title" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="4" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="category_id" class="form-label">Category</label>
+                        <select class="form-select" id="category_id" name="category_id" required>
+                            <option value="">Select...</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}">{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="price" class="form-label">Credits requested</label>
+                        <input type="number" class="form-control" id="price" name="price" min="0" value="10" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Post Skill</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
