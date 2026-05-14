@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}{{ listing.title }}{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title">{{ listing.title }}</h2>
+                <h6 class="card-subtitle mb-2 text-muted">
+                    Category: {{ listing.category.name }} | 
+                    Price: {{ listing.price }} credits | 
+                    Status: {{ listing.status }}
+                </h6>
+                <p class="card-text">{{ listing.description }}</p>
+                <p class="card-text"><small class="text-muted">Posted by <a href="{{ url_for('user_profile', username=listing.user.username) }}">{{ listing.user.username }}</a>
+                {% if listing.user.verified %}<span class="badge bg-success">Verified</span>{% endif %}
+                on {{ listing.created_at.strftime('%Y-%m-%d') }}</small></p>
+            </div>
+        </div>
+
+        {% if current_user.is_authenticated and current_user.id != listing.user.id and listing.status == 'open' %}
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5>Interested in this skill?</h5>
+                <form method="POST" action="{{ url_for('express_interest', id=listing.id) }}">
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Message to the tutor (optional)</label>
+                        <textarea class="form-control" id="message" name="message" rows="2" placeholder="What do you need help with?"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">I'm Interested</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if current_user.is_authenticated and current_user.id == listing.user.id %}
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5>Manage Interest Requests</h5>
+                {% set interests = listing.interests %}
+                {% if interests %}
+                    <ul class="list-group">
+                        {% for interest in interests %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ interest.user.username }}</strong> 
+                                {% if interest.user.verified %}<span class="badge bg-success">Verified</span>{% endif %}
+                                <br><small>{{ interest.message }}</small>
+                                <br><span class="badge bg-{{ 'warning' if interest.status == 'pending' else 'info' if interest.status == 'accepted' else 'secondary' }}">{{ interest.status }}</span>
+                            </div>
+                            <div>
+                                {% if interest.status == 'pending' %}
+                                <form method="POST" action="{{ url_for('accept_interest', id=listing.id, interest_id=interest.id) }}" class="d-inline">
+                                    <button class="btn btn-sm btn-success">Accept</button>
+                                </form>
+                                {% endif %}
+                                {% if interest.status == 'accepted' %}
+                                <form method="POST" action="{{ url_for('complete_trade', id=listing.id, interest_id=interest.id) }}" class="d-inline">
+                                    <button class="btn btn-sm btn-primary">Mark Complete</button>
+                                </form>
+                                {% endif %}
+                                {% if interest.status in ['pending', 'accepted'] %}
+                                <form method="POST" action="{{ url_for('cancel_interest', id=listing.id, interest_id=interest.id) }}" class="d-inline">
+                                    <button class="btn btn-sm btn-danger">Cancel</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">No interest yet.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if current_user.is_authenticated and current_user.id != listing.user.id %}
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5>Your Interest Status</h5>
+                {% set my_interests = listing.interests | selectattr('user_id', 'equalto', current_user.id) | list %}
+                {% if my_interests %}
+                    {% for interest in my_interests %}
+                    <p>Status: <span class="badge bg-{{ 'warning' if interest.status == 'pending' else 'info' if interest.status == 'accepted' else 'secondary' }}">{{ interest.status }}</span></p>
+                    <p>Your message: {{ interest.message }}</p>
+                    {% if interest.status == 'accepted' %}
+                    <p class="text-info">Trade accepted! Wait for tutor to complete.</p>
+                    {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">You haven't expressed interest yet.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5>About the Tutor</h5>
+                <p><strong>{{ listing.user.username }}</strong>
+                {% if listing.user.verified %}<span class="badge bg-success">Verified</span>{% endif %}</p>
+                <p>Credits: {{ listing.user.credits }}</p>
+                {% if listing.user.portfolio_url %}
+                <p>Portfolio: <a href="{{ listing.user.portfolio_url }}" target="_blank">{{ listing.user.portfolio_url }}</a></p>
+                {% endif %}
+                <p>Member since: {{ listing.user.created_at.strftime('%Y-%m-%d') }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
